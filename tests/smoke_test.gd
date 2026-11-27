@@ -112,6 +112,18 @@ func _test_balance() -> void:
 	_check(EnemyTypes.available_types(11).has("shooter"), "shooters unlock after the wave 10 boss")
 	_check(not EnemyTypes.available_types(20).has("tank"), "no tanks before the second boss")
 	_check(EnemyTypes.available_types(21).has("tank"), "tanks unlock after the wave 20 boss")
+	_check(EnemyTypes.count_for("shooter", 10) == 0, "no shooters at wave 10")
+	_check(EnemyTypes.count_for("shooter", 11) == 1, "exactly 1 shooter on wave 11")
+	_check(EnemyTypes.count_for("tank", 21) == 1, "exactly 1 tank on wave 21")
+
+	var w11 := WaveManager._build_composition(11)
+	_check(w11.count("shooter") == 1, "wave 11 composition has 1 shooter")
+	_check(w11.count("tank") == 0, "wave 11 composition has no tank")
+	_check(
+		WaveManager._build_composition(30).size() <= Constants.WAVE_MAX_ENEMIES,
+		"wave size stays under the cap"
+	)
+
 	_check(EnemyTypes.scene_path("walker").ends_with("walker.tscn"), "registry resolves walker scene")
 	_check(Constants.SHOOTER_FIRE_RATE >= 2.0, "shooter fire rate is slower")
 
@@ -149,9 +161,19 @@ func _test_entities() -> void:
 		enemy.configure(1)
 		add_child(enemy)
 		_check(enemy.current_hp > 0, "%s has hp after configure" % name)
+		_check(enemy.collision_mask == 3, "%s collides with enemies + player" % name)
+		_check(_health_bar_count(enemy) >= 2, "%s has an overhead health bar" % name)
 		enemy.take_damage(99999)
 		_check(enemy.is_queued_for_deletion(), "%s dies from lethal damage" % name)
 		await get_tree().process_frame
+
+
+func _health_bar_count(enemy: Node) -> int:
+	var count := 0
+	for child in enemy.get_children():
+		if child is ColorRect:
+			count += 1
+	return count
 
 
 func _test_rocket() -> void:

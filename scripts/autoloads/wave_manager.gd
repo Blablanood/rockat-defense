@@ -83,23 +83,34 @@ func _check_completion() -> void:
 
 # ---------------------------------------------------------------- composition
 ## Returns a flat list of enemy type ids for the given wave.
-## Types come from the EnemyTypes registry, so new enemies only need an entry there.
+## Special types spawn a tuned count per wave; walkers fill the remainder
+## up to the wave's total. Boss waves are a boss plus a few walker escorts.
 func _build_composition(wave_number: int) -> Array[String]:
 	var result: Array[String] = []
 
 	if wave_number % Constants.BOSS_WAVE_INTERVAL == 0:
-		# Boss wave: one boss plus a light escort of regular enemies.
 		result.append(EnemyTypes.BOSS)
 		var escorts := 2 + int(wave_number / 10)
 		for i in escorts:
-			result.append(EnemyTypes.pick_weighted(wave_number))
+			result.append(EnemyTypes.FILLER)
 		return result
 
-	var total := int(round(Constants.WAVE_BASE_ENEMIES + wave_number * Constants.WAVE_ENEMY_GROWTH))
-	total = maxi(total, 3)
+	var total := clampi(
+		int(round(Constants.WAVE_BASE_ENEMIES + wave_number * Constants.WAVE_ENEMY_GROWTH)),
+		3,
+		Constants.WAVE_MAX_ENEMIES
+	)
 
-	for i in total:
-		result.append(EnemyTypes.pick_weighted(wave_number))
+	var special_count := 0
+	for type_id in EnemyTypes.TYPES:
+		var count := EnemyTypes.count_for(type_id, wave_number)
+		for i in count:
+			result.append(type_id)
+			special_count += 1
+
+	var walkers := maxi(1, total - special_count)
+	for i in walkers:
+		result.append(EnemyTypes.FILLER)
 
 	result.shuffle()
 	return result

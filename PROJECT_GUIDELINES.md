@@ -286,7 +286,9 @@ Implemented:
 - Data-driven enemy registry (`EnemyTypes`) for easy additions
 - On-screen pause button (HUD, top-right)
 - Rest gap between waves (2s) with a big animated "Wave N" banner
-- Headless smoke test (42 checks)
+- Enemies have overhead health bars and solid collision
+- Rebalanced wave composition with slow per-type count ramps
+- Headless smoke test (50 checks)
 
 Known follow-ups (post-MVP):
 - Real art (cat skins, enemies, environment), audio, mobile touch polish
@@ -308,11 +310,34 @@ Enemy types are data-driven via `scripts/utils/enemy_types.gd` (`EnemyTypes`).
 **To add an enemy:**
 1. Create `scenes/enemies/<name>.tscn` with a script extending `EnemyBase` that overrides `_behavior()`.
 2. In the script's `_init()` set base stats from `Constants`.
-3. Add one entry to `EnemyTypes.TYPES` with the next post-boss `min_wave`:
+3. Add one entry to `EnemyTypes.TYPES` with the next post-boss `min_wave` and a count ramp:
    ```gdscript
-   "<name>": {"scene": "res://scenes/enemies/<name>.tscn", "min_wave": 31, "weight": 2.0},
+   "<name>": {
+       "scene": "res://scenes/enemies/<name>.tscn",
+       "min_wave": 31, "weight": 1.0,
+       "count_base": 1, "count_every": 8, "count_max": 2,
+   },
    ```
 The WaveManager and Arena pick it up automatically — no other edits needed.
+Enemies without `count_base` (e.g. walker) are used as wave filler.
+
+### Wave composition
+- **Wave size:** `clamp(round(WAVE_BASE_ENEMIES + wave * WAVE_ENEMY_GROWTH), 3, WAVE_MAX_ENEMIES)` → base 3, +0.6/wave, cap 12.
+- **Special types** spawn a tuned count: `clamp(count_base + (wave - min_wave) / count_every, .., count_max)`, so they start at exactly `count_base` on their unlock wave.
+  - Shooters: 1 on wave 11, +1 every 6 waves, max 3.
+  - Tanks: 1 on wave 21, +1 every 10 waves, max 2.
+- **Walkers** fill the remainder.
+- **Boss waves** (every 10): 1 boss + `2 + wave/10` walkers.
+
+Example counts:
+| Wave | Walkers | Shooters | Tanks | Total |
+|------|---------|----------|-------|-------|
+| 5 | 6 | 0 | 0 | 6 |
+| 10 | 9 | 0 | 0 | 9 (boss wave: boss + 3) |
+| 11 | 9 | 1 | 0 | 10 |
+| 17 | 10 | 2 | 0 | 12 |
+| 21 | 9 | 2 | 1 | 12 |
+| 31 | 7 | 3 | 2 | 12 |
 
 ### Current balance (base values, before per-wave scaling)
 | Enemy | HP | Contact/Bullet dmg | Score | Unlocks | Notes |
@@ -323,6 +348,7 @@ The WaveManager and Arena pick it up automatically — no other edits needed.
 | Boss | 200 | 25 (contact) | 500 | Every 10 waves | Scales per tier |
 
 Per-wave HP growth: +7%/wave; speed growth +3%/wave.
+All enemies have an overhead health bar and now physically collide with each other and the player.
 
 ---
 
@@ -338,6 +364,7 @@ Per-wave HP growth: +7%/wave; speed growth +3%/wave.
 | 2026-11-27 | Rebalanced enemies (one-shot early, shooter fragile/high-dmg, tank reduced); added EnemyTypes registry + §20; added on-screen pause button; smoke test now 38 checks |
 | 2026-11-27 | Slower shooter fire rate (2.4s); new enemy types now gate behind boss waves (shooters wave 11+, tanks wave 21+); smoke test now 41 checks |
 | 2026-11-27 | Added 2s rest gap between waves with animated centered "Wave N" banner; cleared leftover bullets during rest; smoke test now 42 checks |
+| 2026-11-27 | Added enemy overhead health bars + physical collision; rebalanced wave composition (count ramps: 1 shooter wave 11, 1 tank wave 21, wave size cap 12); smoke test now 50 checks |
 
 ---
 

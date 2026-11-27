@@ -51,7 +51,8 @@ const WAVE_INTERMISSION := 2.0        # rest gap between waves (seconds)
 const ENEMY_HP_GROWTH := 0.07         # +7% hp per wave
 const ENEMY_SPEED_GROWTH := 0.03      # +3% speed per wave
 const WAVE_BASE_ENEMIES := 3
-const WAVE_ENEMY_GROWTH := 1.4        # enemies per wave multiplier
+const WAVE_ENEMY_GROWTH := 0.6        # enemies gained per wave
+const WAVE_MAX_ENEMIES := 12          # hard cap per wave
 
 # --- Abilities ---
 const SHIELD_DURATION := 3.0

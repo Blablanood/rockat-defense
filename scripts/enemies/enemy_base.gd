@@ -21,11 +21,20 @@ var wave: int = 1
 var _dead: bool = false
 var _contact_cd: float = 0.0
 
+var _hp_bg: ColorRect
+var _hp_fill: ColorRect
+var _hp_width: float = 40.0
+var _hp_offset: float = -34.0
+
 
 func _ready() -> void:
 	add_to_group("enemies")
+	# Solid bodies: collide with other enemies and with the player.
+	collision_mask = Constants.LAYER_ENEMIES | Constants.LAYER_PLAYER
 	current_hp = max_hp
 	_on_ready_setup()
+	_build_health_bar()
+	_update_health_bar()
 
 
 ## Called after `configure()`. Subclasses can use this for extra setup.
@@ -71,9 +80,51 @@ func take_damage(amount: int) -> void:
 	if _dead:
 		return
 	current_hp -= amount
+	_update_health_bar()
 	_flash()
 	if current_hp <= 0:
 		_die()
+
+
+# ---------------------------------------------------------------- health bar
+func _build_health_bar() -> void:
+	var radius := 20.0
+	var shape_node := get_node_or_null("CollisionShape2D")
+	if shape_node is CollisionShape2D and shape_node.shape is CircleShape2D:
+		radius = shape_node.shape.radius
+
+	_hp_width = maxf(36.0, radius * 1.7)
+	_hp_offset = -(radius + 16.0)
+
+	_hp_bg = ColorRect.new()
+	_hp_bg.color = Color(0.07, 0.08, 0.12, 0.8)
+	_hp_bg.position = Vector2(-_hp_width * 0.5, _hp_offset)
+	_hp_bg.size = Vector2(_hp_width, 6.0)
+	_hp_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_hp_bg)
+
+	_hp_fill = ColorRect.new()
+	_hp_fill.position = _hp_bg.position
+	_hp_fill.size = Vector2(_hp_width, 6.0)
+	_hp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_hp_fill)
+
+
+func _update_health_bar() -> void:
+	if _hp_fill == null:
+		return
+
+	var ratio := 0.0
+	if max_hp > 0:
+		ratio = clampf(float(current_hp) / float(max_hp), 0.0, 1.0)
+	_hp_fill.size.x = _hp_width * ratio
+
+	if ratio > 0.5:
+		_hp_fill.color = Color(0.4, 0.85, 0.5)
+	elif ratio > 0.25:
+		_hp_fill.color = Color(0.98, 0.78, 0.3)
+	else:
+		_hp_fill.color = Color(0.95, 0.4, 0.4)
 
 
 func _die() -> void:
