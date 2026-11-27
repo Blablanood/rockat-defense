@@ -13,12 +13,19 @@ const BOSS_SCENE := "res://scenes/enemies/boss.tscn"
 
 ## key -> { scene, min_wave, weight }
 ## `weight` is relative spawn frequency once unlocked; `min_wave` gates first appearance.
+##
+## Rule: a new enemy type is introduced only AFTER a boss wave.
+## Boss waves are every 10 waves, so:
+##   walkers      -> from wave 1
+##   shooters     -> after the wave 10 boss  (wave 11+)
+##   tanks        -> after the wave 20 boss  (wave 21+)
+##   (future)     -> after the wave 30 boss  (wave 31+), etc.
 const TYPES := {
 	"walker": {"scene": "res://scenes/enemies/walker.tscn", "min_wave": 1, "weight": 6.0},
-	"shooter": {"scene": "res://scenes/enemies/shooter.tscn", "min_wave": 2, "weight": 3.0},
-	"tank": {"scene": "res://scenes/enemies/tank.tscn", "min_wave": 4, "weight": 2.0},
+	"shooter": {"scene": "res://scenes/enemies/shooter.tscn", "min_wave": 11, "weight": 3.0},
+	"tank": {"scene": "res://scenes/enemies/tank.tscn", "min_wave": 21, "weight": 2.0},
 	# Add future enemy types here, e.g.:
-	# "spinner": {"scene": "res://scenes/enemies/spinner.tscn", "min_wave": 6, "weight": 2.0},
+	# "spinner": {"scene": "res://scenes/enemies/spinner.tscn", "min_wave": 31, "weight": 2.0},
 }
 
 

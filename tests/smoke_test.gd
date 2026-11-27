@@ -107,9 +107,12 @@ func _test_waves() -> void:
 func _test_balance() -> void:
 	var types1 := EnemyTypes.available_types(1)
 	_check(types1.size() == 1 and types1[0] == "walker", "only walkers available on wave 1")
-	_check(EnemyTypes.available_types(2).has("shooter"), "shooter unlocks on wave 2")
-	_check(EnemyTypes.available_types(4).has("tank"), "tank unlocks on wave 4")
+	_check(not EnemyTypes.available_types(10).has("shooter"), "no shooters before the first boss")
+	_check(EnemyTypes.available_types(11).has("shooter"), "shooters unlock after the wave 10 boss")
+	_check(not EnemyTypes.available_types(20).has("tank"), "no tanks before the second boss")
+	_check(EnemyTypes.available_types(21).has("tank"), "tanks unlock after the wave 20 boss")
 	_check(EnemyTypes.scene_path("walker").ends_with("walker.tscn"), "registry resolves walker scene")
+	_check(Constants.SHOOTER_FIRE_RATE >= 2.0, "shooter fire rate is slower")
 
 	var walker = load("res://scenes/enemies/walker.tscn").instantiate()
 	var shooter = load("res://scenes/enemies/shooter.tscn").instantiate()

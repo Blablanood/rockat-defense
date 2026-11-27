@@ -298,22 +298,28 @@ Known follow-ups (post-MVP):
 
 Enemy types are data-driven via `scripts/utils/enemy_types.gd` (`EnemyTypes`).
 
+**Introduction rule:** a new enemy type only appears **after a boss wave** (bosses every 10 waves).
+- Waves 1–10: walkers only
+- After wave 10 boss: shooters join (wave 11+)
+- After wave 20 boss: tanks join (wave 21+)
+- Future types: after wave 30 boss (31+), etc.
+
 **To add an enemy:**
 1. Create `scenes/enemies/<name>.tscn` with a script extending `EnemyBase` that overrides `_behavior()`.
 2. In the script's `_init()` set base stats from `Constants`.
-3. Add one entry to `EnemyTypes.TYPES`:
+3. Add one entry to `EnemyTypes.TYPES` with the next post-boss `min_wave`:
    ```gdscript
-   "<name>": {"scene": "res://scenes/enemies/<name>.tscn", "min_wave": 6, "weight": 2.0},
+   "<name>": {"scene": "res://scenes/enemies/<name>.tscn", "min_wave": 31, "weight": 2.0},
    ```
 The WaveManager and Arena pick it up automatically — no other edits needed.
 
 ### Current balance (base values, before per-wave scaling)
-| Enemy | HP | Contact/Bullet dmg | Score | Notes |
-|-------|----|--------------------|-------|-------|
-| Walker | 8 | 8 (contact) | 10 | One-shot at wave 1 |
-| Shooter | 6 | 14 (bullet) | 20 | Less HP than walker, hits harder |
-| Tank | 24 | 20 (contact) | 50 | Beefy but reduced from 90 |
-| Boss | 200 | 25 (contact) | 500 | Every 10 waves, scales per tier |
+| Enemy | HP | Contact/Bullet dmg | Score | Unlocks | Notes |
+|-------|----|--------------------|-------|---------|-------|
+| Walker | 8 | 8 (contact) | 10 | Wave 1 | One-shot at wave 1 |
+| Shooter | 6 | 14 (bullet) | 20 | Wave 11 (after boss 1) | Fragile, hits hard, fires every 2.4s |
+| Tank | 24 | 20 (contact) | 50 | Wave 21 (after boss 2) | Beefy but reduced from 90 |
+| Boss | 200 | 25 (contact) | 500 | Every 10 waves | Scales per tier |
 
 Per-wave HP growth: +7%/wave; speed growth +3%/wave.
 
@@ -329,6 +335,7 @@ Per-wave HP growth: +7%/wave; speed growth +3%/wave.
 | 2026-11-27 | Added living document note at top |
 | 2026-11-27 | Built MVP scaffold (project, autoloads, player, enemies, waves, UI, upgrades, abilities); added Build & Run + Build Status sections |
 | 2026-11-27 | Rebalanced enemies (one-shot early, shooter fragile/high-dmg, tank reduced); added EnemyTypes registry + §20; added on-screen pause button; smoke test now 38 checks |
+| 2026-11-27 | Slower shooter fire rate (2.4s); new enemy types now gate behind boss waves (shooters wave 11+, tanks wave 21+); smoke test now 41 checks |
 
 ---
 
