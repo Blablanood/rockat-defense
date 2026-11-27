@@ -1,18 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/arena.gd" id="1_arena"]
 [ext_resource type="PackedScene" path="res://scenes/player/cat_player.tscn" id="2_player"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/walker.tscn" id="3_walker"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/shooter.tscn" id="4_shooter"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/tank.tscn" id="5_tank"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/boss.tscn" id="6_boss"]
 
 [node name="Arena" type="Node2D"]
 script = ExtResource("1_arena")
-walker_scene = ExtResource("3_walker")
-shooter_scene = ExtResource("4_shooter")
-tank_scene = ExtResource("5_tank")
-boss_scene = ExtResource("6_boss")
 
 [node name="Sky" type="Polygon2D" parent="."]
 color = Color(0.85, 0.93, 0.98, 1)

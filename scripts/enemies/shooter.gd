@@ -10,6 +10,16 @@ extends EnemyBase
 var _shoot_timer: float = 0.0
 
 
+func _init() -> void:
+	max_hp = Constants.SHOOTER_HP
+	speed = Constants.SHOOTER_SPEED
+	damage = Constants.SHOOTER_DAMAGE
+	score_value = Constants.SHOOTER_SCORE
+	contact_damage_enabled = false
+	preferred_distance = Constants.SHOOTER_PREFERRED_DISTANCE
+	fire_rate = Constants.SHOOTER_FIRE_RATE
+
+
 func _on_ready_setup() -> void:
 	_shoot_timer = randf_range(0.4, fire_rate)
 

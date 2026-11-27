@@ -262,7 +262,7 @@ Rules:
 | Shield ability | 1 / Q | HUD button | — |
 | Heal ability | 2 / E | HUD button | — |
 | Multi-shot ability | 3 / R | HUD button | — |
-| Pause | Esc / P | — | Start |
+| Pause | Esc / P | HUD pause button | Start |
 
 ---
 
@@ -282,12 +282,40 @@ Implemented:
 - Upgrade flow (stat boost every 2 waves, ability every 5 waves, choice shown before the wave)
 - Abilities: Shield, Heal, Multi-shot (one-time use, stackable)
 - Pause menu, game over screen, main menu, restart
-- Headless smoke test (29 checks)
+- Tuned balance: walkers are one-shot early, shooters are fragile but hit harder, tanks are beefy but reduced
+- Data-driven enemy registry (`EnemyTypes`) for easy additions
+- On-screen pause button (HUD, top-right)
+- Headless smoke test (38 checks)
 
 Known follow-ups (post-MVP):
 - Real art (cat skins, enemies, environment), audio, mobile touch polish
 - Boss only appears via wave composition; consider scripted intro/health bar
 - Balance tuning after hands-on playtesting
+
+---
+
+## 20. Extending: New Enemy Types
+
+Enemy types are data-driven via `scripts/utils/enemy_types.gd` (`EnemyTypes`).
+
+**To add an enemy:**
+1. Create `scenes/enemies/<name>.tscn` with a script extending `EnemyBase` that overrides `_behavior()`.
+2. In the script's `_init()` set base stats from `Constants`.
+3. Add one entry to `EnemyTypes.TYPES`:
+   ```gdscript
+   "<name>": {"scene": "res://scenes/enemies/<name>.tscn", "min_wave": 6, "weight": 2.0},
+   ```
+The WaveManager and Arena pick it up automatically — no other edits needed.
+
+### Current balance (base values, before per-wave scaling)
+| Enemy | HP | Contact/Bullet dmg | Score | Notes |
+|-------|----|--------------------|-------|-------|
+| Walker | 8 | 8 (contact) | 10 | One-shot at wave 1 |
+| Shooter | 6 | 14 (bullet) | 20 | Less HP than walker, hits harder |
+| Tank | 24 | 20 (contact) | 50 | Beefy but reduced from 90 |
+| Boss | 200 | 25 (contact) | 500 | Every 10 waves, scales per tier |
+
+Per-wave HP growth: +7%/wave; speed growth +3%/wave.
 
 ---
 
@@ -300,6 +328,7 @@ Known follow-ups (post-MVP):
 | 2026-11-27 | Added Rule 17: Guideline Maintenance — AI may update this file to keep it current |
 | 2026-11-27 | Added living document note at top |
 | 2026-11-27 | Built MVP scaffold (project, autoloads, player, enemies, waves, UI, upgrades, abilities); added Build & Run + Build Status sections |
+| 2026-11-27 | Rebalanced enemies (one-shot early, shooter fragile/high-dmg, tank reduced); added EnemyTypes registry + §20; added on-screen pause button; smoke test now 38 checks |
 
 ---
 

@@ -83,35 +83,23 @@ func _check_completion() -> void:
 
 # ---------------------------------------------------------------- composition
 ## Returns a flat list of enemy type ids for the given wave.
+## Types come from the EnemyTypes registry, so new enemies only need an entry there.
 func _build_composition(wave_number: int) -> Array[String]:
 	var result: Array[String] = []
 
 	if wave_number % Constants.BOSS_WAVE_INTERVAL == 0:
-		# Boss wave: one boss plus a light escort.
-		result.append("boss")
+		# Boss wave: one boss plus a light escort of regular enemies.
+		result.append(EnemyTypes.BOSS)
 		var escorts := 2 + int(wave_number / 10)
 		for i in escorts:
-			result.append("walker")
+			result.append(EnemyTypes.pick_weighted(wave_number))
 		return result
 
 	var total := int(round(Constants.WAVE_BASE_ENEMIES + wave_number * Constants.WAVE_ENEMY_GROWTH))
 	total = maxi(total, 3)
 
-	var shooters := 0
-	var tanks := 0
-	if wave_number >= 2:
-		shooters = int(floor(wave_number / 3.0))
-	if wave_number >= 4:
-		tanks = int(floor(wave_number / 5.0))
-
-	var walkers := maxi(1, total - shooters - tanks)
-
-	for i in walkers:
-		result.append("walker")
-	for i in shooters:
-		result.append("shooter")
-	for i in tanks:
-		result.append("tank")
+	for i in total:
+		result.append(EnemyTypes.pick_weighted(wave_number))
 
 	result.shuffle()
 	return result

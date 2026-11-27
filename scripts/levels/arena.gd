@@ -1,11 +1,11 @@
 ## The playfield. Builds the cozy scene, holds the player, and instantiates
 ## enemies whenever the WaveManager asks for one.
+##
+## Enemy scenes are resolved through the EnemyTypes registry, so new enemy
+## types only need an entry there — no changes to this file are required.
 extends Node2D
 
-@export var walker_scene: PackedScene
-@export var shooter_scene: PackedScene
-@export var tank_scene: PackedScene
-@export var boss_scene: PackedScene
+var _scene_cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -26,14 +26,13 @@ func _on_spawn_requested(enemy_type: String, spawn_position: Vector2) -> void:
 
 
 func _scene_for(enemy_type: String) -> PackedScene:
-	match enemy_type:
-		"walker":
-			return walker_scene
-		"shooter":
-			return shooter_scene
-		"tank":
-			return tank_scene
-		"boss":
-			return boss_scene
-		_:
-			return null
+	if _scene_cache.has(enemy_type):
+		return _scene_cache[enemy_type]
+
+	var path := EnemyTypes.scene_path(enemy_type)
+	if path == "":
+		return null
+
+	var packed := load(path) as PackedScene
+	_scene_cache[enemy_type] = packed
+	return packed

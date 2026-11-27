@@ -12,6 +12,7 @@ func _ready() -> void:
 	_test_game_manager()
 	_test_abilities()
 	_test_waves()
+	_test_balance()
 	_test_entities()
 	_test_rocket()
 
@@ -101,6 +102,31 @@ func _test_waves() -> void:
 
 	_check(WaveManager.get_hp_multiplier(10) > 1.0, "hp scales up with waves")
 	_check(WaveManager.get_speed_multiplier(10) > 1.0, "speed scales up with waves")
+
+
+func _test_balance() -> void:
+	var types1 := EnemyTypes.available_types(1)
+	_check(types1.size() == 1 and types1[0] == "walker", "only walkers available on wave 1")
+	_check(EnemyTypes.available_types(2).has("shooter"), "shooter unlocks on wave 2")
+	_check(EnemyTypes.available_types(4).has("tank"), "tank unlocks on wave 4")
+	_check(EnemyTypes.scene_path("walker").ends_with("walker.tscn"), "registry resolves walker scene")
+
+	var walker = load("res://scenes/enemies/walker.tscn").instantiate()
+	var shooter = load("res://scenes/enemies/shooter.tscn").instantiate()
+	var tank = load("res://scenes/enemies/tank.tscn").instantiate()
+	walker.configure(1)
+	shooter.configure(1)
+	tank.configure(1)
+
+	_check(walker.max_hp <= Constants.PLAYER_START_DAMAGE, "walker is one-shot at wave 1")
+	_check(shooter.max_hp < walker.max_hp, "shooter has less hp than walker")
+	_check(Constants.ENEMY_BULLET_DAMAGE > Constants.WALKER_DAMAGE, "shooter hits harder than walker")
+	_check(tank.max_hp > walker.max_hp, "tank is still the beefiest")
+	_check(Constants.TANK_HP < 90, "tank hp reduced from the old value")
+
+	walker.free()
+	shooter.free()
+	tank.free()
 
 
 func _test_entities() -> void:

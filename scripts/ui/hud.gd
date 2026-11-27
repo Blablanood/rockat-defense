@@ -8,6 +8,7 @@ extends CanvasLayer
 @onready var shield_button: Button = $AbilityBar/ShieldButton
 @onready var heal_button: Button = $AbilityBar/HealButton
 @onready var multishot_button: Button = $AbilityBar/MultishotButton
+@onready var pause_button: Button = $PauseButton
 
 
 func _ready() -> void:
@@ -19,6 +20,7 @@ func _ready() -> void:
 	shield_button.pressed.connect(_use.bind("shield"))
 	heal_button.pressed.connect(_use.bind("heal"))
 	multishot_button.pressed.connect(_use.bind("multishot"))
+	pause_button.pressed.connect(_on_pause_pressed)
 
 	_on_health_changed(GameManager.current_hp, GameManager.max_hp)
 	_on_score_changed(GameManager.score)
@@ -39,6 +41,10 @@ func _process(_delta: float) -> void:
 
 func _use(key: String) -> void:
 	GameManager.use_ability(key)
+
+
+func _on_pause_pressed() -> void:
+	GameManager.set_paused(true)
 
 
 func _on_health_changed(current: int, max_hp: int) -> void:

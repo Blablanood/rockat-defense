@@ -17,26 +17,26 @@ const ROCKET_DAMAGE := 10
 const ROCKET_RADIUS := 8.0
 
 # --- Enemies ---
-const WALKER_HP := 20
+const WALKER_HP := 8
 const WALKER_SPEED := 90.0
 const WALKER_DAMAGE := 8
 const WALKER_SCORE := 10
 
-const SHOOTER_HP := 30
+const SHOOTER_HP := 6
 const SHOOTER_SPEED := 70.0
-const SHOOTER_DAMAGE := 6
+const SHOOTER_DAMAGE := 14
 const SHOOTER_SCORE := 20
 const SHOOTER_PREFERRED_DISTANCE := 420.0
 const SHOOTER_FIRE_RATE := 1.8
-const ENEMY_BULLET_SPEED := 320.0
-const ENEMY_BULLET_DAMAGE := 10
+const ENEMY_BULLET_SPEED := 340.0
+const ENEMY_BULLET_DAMAGE := 14
 
-const TANK_HP := 90
+const TANK_HP := 24
 const TANK_SPEED := 45.0
 const TANK_DAMAGE := 20
 const TANK_SCORE := 50
 
-const BOSS_HP := 400
+const BOSS_HP := 200
 const BOSS_SPEED := 40.0
 const BOSS_DAMAGE := 25
 const BOSS_SCORE := 500
@@ -47,8 +47,8 @@ const STAT_BOOST_INTERVAL := 2        # every N waves
 const ABILITY_UNLOCK_INTERVAL := 5    # every N waves
 const BOSS_WAVE_INTERVAL := 10        # boss every N waves
 
-const ENEMY_HP_GROWTH := 0.12         # +12% hp per wave
-const ENEMY_SPEED_GROWTH := 0.04      # +4% speed per wave
+const ENEMY_HP_GROWTH := 0.07         # +7% hp per wave
+const ENEMY_SPEED_GROWTH := 0.03      # +3% speed per wave
 const WAVE_BASE_ENEMIES := 3
 const WAVE_ENEMY_GROWTH := 1.4        # enemies per wave multiplier
 

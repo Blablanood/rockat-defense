@@ -10,11 +10,6 @@ radius = 22.0
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("1_shooter")
-max_hp = 30
-speed = 70.0
-damage = 6
-score_value = 20
-contact_damage_enabled = false
 enemy_bullet_scene = ExtResource("2_bullet")
 
 [node name="Visual" type="Node2D" parent="."]

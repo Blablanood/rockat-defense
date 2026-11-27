@@ -9,11 +9,6 @@ radius = 36.0
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("1_tank")
-max_hp = 90
-speed = 45.0
-damage = 20
-score_value = 50
-contact_radius = 42.0
 
 [node name="Visual" type="Node2D" parent="."]
 

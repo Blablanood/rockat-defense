@@ -11,6 +11,15 @@ var _shoot_timer: float = 1.0
 var _pattern: int = 0
 
 
+func _init() -> void:
+	max_hp = Constants.BOSS_HP
+	speed = Constants.BOSS_SPEED
+	damage = Constants.BOSS_DAMAGE
+	score_value = Constants.BOSS_SCORE
+	contact_radius = 64.0
+	fire_rate = Constants.BOSS_FIRE_RATE
+
+
 func _on_ready_setup() -> void:
 	_shoot_timer = 1.0
 
