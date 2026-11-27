@@ -1,0 +1,37 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/tank.gd" id="1_tank"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_tank"]
+radius = 36.0
+
+[node name="Tank" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_tank")
+max_hp = 90
+speed = 45.0
+damage = 20
+score_value = 50
+contact_radius = 42.0
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Armor" type="Polygon2D" parent="Visual"]
+color = Color(0.58, 0.64, 0.72, 1)
+polygon = PackedVector2Array(30, 0, 21, 21, 0, 30, -21, 21, -30, 0, -21, -21, 0, -30, 21, -21)
+
+[node name="Plate" type="Polygon2D" parent="Visual"]
+color = Color(0.45, 0.51, 0.6, 1)
+polygon = PackedVector2Array(20, 0, 14, 14, 0, 20, -14, 14, -20, 0, -14, -14, 0, -20, 14, -14)
+
+[node name="EyeLeft" type="Polygon2D" parent="Visual"]
+color = Color(0.95, 0.8, 0.3, 1)
+polygon = PackedVector2Array(-11, -6, -4, -6, -4, 2, -11, 2)
+
+[node name="EyeRight" type="Polygon2D" parent="Visual"]
+color = Color(0.95, 0.8, 0.3, 1)
+polygon = PackedVector2Array(4, -6, 11, -6, 11, 2, 4, 2)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_tank")

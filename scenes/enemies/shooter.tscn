@@ -1,0 +1,43 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/shooter.gd" id="1_shooter"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/enemy_bullet.tscn" id="2_bullet"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_shooter"]
+radius = 22.0
+
+[node name="Shooter" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_shooter")
+max_hp = 30
+speed = 70.0
+damage = 6
+score_value = 20
+contact_damage_enabled = false
+enemy_bullet_scene = ExtResource("2_bullet")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Body" type="Polygon2D" parent="Visual"]
+color = Color(0.96, 0.66, 0.32, 1)
+polygon = PackedVector2Array(20, 0, 14, 15, 0, 22, -14, 15, -20, 0, -14, -15, 0, -22, 14, -15)
+
+[node name="Cannon" type="Polygon2D" parent="Visual"]
+color = Color(0.55, 0.35, 0.2, 1)
+polygon = PackedVector2Array(-14, -6, -30, -4, -30, 4, -14, 6)
+
+[node name="CannonTip" type="Polygon2D" parent="Visual"]
+color = Color(0.4, 0.25, 0.15, 1)
+polygon = PackedVector2Array(-30, -6, -34, -6, -34, 6, -30, 6)
+
+[node name="EyeLeft" type="Polygon2D" parent="Visual"]
+color = Color(0.2, 0.12, 0.08, 1)
+polygon = PackedVector2Array(-6, -5, -3, -5, -3, 0, -6, 0)
+
+[node name="EyeRight" type="Polygon2D" parent="Visual"]
+color = Color(0.2, 0.12, 0.08, 1)
+polygon = PackedVector2Array(3, -5, 6, -5, 6, 0, 3, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_shooter")

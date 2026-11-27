@@ -1,0 +1,44 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/walker.gd" id="1_walker"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_walker"]
+radius = 24.0
+
+[node name="Walker" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_walker")
+max_hp = 20
+speed = 90.0
+damage = 8
+score_value = 10
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Body" type="Polygon2D" parent="Visual"]
+color = Color(0.93, 0.42, 0.4, 1)
+polygon = PackedVector2Array(24, 0, 17, 17, 0, 24, -17, 17, -24, 0, -17, -17, 0, -24, 17, -17)
+
+[node name="BrowLeft" type="Polygon2D" parent="Visual"]
+color = Color(0.55, 0.16, 0.18, 1)
+polygon = PackedVector2Array(-15, -9, -5, -5, -5, -2, -15, -6)
+
+[node name="BrowRight" type="Polygon2D" parent="Visual"]
+color = Color(0.55, 0.16, 0.18, 1)
+polygon = PackedVector2Array(15, -9, 5, -5, 5, -2, 15, -6)
+
+[node name="EyeLeft" type="Polygon2D" parent="Visual"]
+color = Color(0.13, 0.1, 0.13, 1)
+polygon = PackedVector2Array(-12, -4, -10, -4, -10, 2, -12, 2)
+
+[node name="EyeRight" type="Polygon2D" parent="Visual"]
+color = Color(0.13, 0.1, 0.13, 1)
+polygon = PackedVector2Array(10, -4, 12, -4, 12, 2, 10, 2)
+
+[node name="Mouth" type="Polygon2D" parent="Visual"]
+color = Color(0.4, 0.1, 0.13, 1)
+polygon = PackedVector2Array(-6, 10, 6, 10, 4, 14, -4, 14)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_walker")

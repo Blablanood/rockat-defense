@@ -1,0 +1,68 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
+
+[node name="MainMenu" type="Control"]
+offset_right = 1280.0
+offset_bottom = 720.0
+script = ExtResource("1_menu")
+
+[node name="Background" type="ColorRect" parent="."]
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.14, 0.17, 0.26, 1)
+
+[node name="SkyGlow" type="ColorRect" parent="."]
+offset_left = 240.0
+offset_top = 60.0
+offset_right = 1040.0
+offset_bottom = 460.0
+color = Color(0.2, 0.24, 0.36, 1)
+
+[node name="Title" type="Label" parent="."]
+offset_left = 0.0
+offset_top = 150.0
+offset_right = 1280.0
+offset_bottom = 250.0
+theme_override_colors/font_color = Color(0.98, 0.82, 0.42, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.16, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 64
+text = "Rocket Cat Defense"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="."]
+offset_left = 0.0
+offset_top = 265.0
+offset_right = 1280.0
+offset_bottom = 305.0
+theme_override_colors/font_color = Color(0.85, 0.88, 0.95, 1)
+theme_override_font_sizes/font_size = 26
+text = "Defend your cozy home from waves of invaders!"
+horizontal_alignment = 1
+
+[node name="PlayButton" type="Button" parent="."]
+offset_left = 510.0
+offset_top = 400.0
+offset_right = 770.0
+offset_bottom = 470.0
+theme_override_font_sizes/font_size = 28
+text = "Play"
+
+[node name="QuitButton" type="Button" parent="."]
+offset_left = 510.0
+offset_top = 495.0
+offset_right = 770.0
+offset_bottom = 555.0
+theme_override_font_sizes/font_size = 22
+text = "Quit"
+
+[node name="Hint" type="Label" parent="."]
+offset_left = 0.0
+offset_top = 640.0
+offset_right = 1280.0
+offset_bottom = 676.0
+theme_override_colors/font_color = Color(0.6, 0.64, 0.74, 1)
+theme_override_font_sizes/font_size = 18
+text = "Move: WASD / Arrows   •   Shoot: Mouse / Space   •   Abilities: 1 2 3   •   Pause: Esc"
+horizontal_alignment = 1
