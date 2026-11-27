@@ -46,6 +46,7 @@ const BOSS_FIRE_RATE := 1.2
 const STAT_BOOST_INTERVAL := 2        # every N waves
 const ABILITY_UNLOCK_INTERVAL := 5    # every N waves
 const BOSS_WAVE_INTERVAL := 10        # boss every N waves
+const WAVE_INTERMISSION := 2.0        # rest gap between waves (seconds)
 
 const ENEMY_HP_GROWTH := 0.07         # +7% hp per wave
 const ENEMY_SPEED_GROWTH := 0.03      # +3% speed per wave

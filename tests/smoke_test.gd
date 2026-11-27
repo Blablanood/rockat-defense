@@ -33,6 +33,7 @@ func _check(condition: bool, label: String) -> void:
 func _test_constants() -> void:
 	_check(Constants.PLAYER_MAX_HP == 100, "PLAYER_MAX_HP is 100")
 	_check(Constants.BOSS_WAVE_INTERVAL == 10, "boss every 10 waves")
+	_check(Constants.WAVE_INTERMISSION > 0.0, "waves have a rest gap")
 
 
 func _test_game_manager() -> void:

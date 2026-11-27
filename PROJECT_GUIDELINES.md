@@ -285,7 +285,8 @@ Implemented:
 - Tuned balance: walkers are one-shot early, shooters are fragile but hit harder, tanks are beefy but reduced
 - Data-driven enemy registry (`EnemyTypes`) for easy additions
 - On-screen pause button (HUD, top-right)
-- Headless smoke test (38 checks)
+- Rest gap between waves (2s) with a big animated "Wave N" banner
+- Headless smoke test (42 checks)
 
 Known follow-ups (post-MVP):
 - Real art (cat skins, enemies, environment), audio, mobile touch polish
@@ -336,6 +337,7 @@ Per-wave HP growth: +7%/wave; speed growth +3%/wave.
 | 2026-11-27 | Built MVP scaffold (project, autoloads, player, enemies, waves, UI, upgrades, abilities); added Build & Run + Build Status sections |
 | 2026-11-27 | Rebalanced enemies (one-shot early, shooter fragile/high-dmg, tank reduced); added EnemyTypes registry + §20; added on-screen pause button; smoke test now 38 checks |
 | 2026-11-27 | Slower shooter fire rate (2.4s); new enemy types now gate behind boss waves (shooters wave 11+, tanks wave 21+); smoke test now 41 checks |
+| 2026-11-27 | Added 2s rest gap between waves with animated centered "Wave N" banner; cleared leftover bullets during rest; smoke test now 42 checks |
 
 ---
 

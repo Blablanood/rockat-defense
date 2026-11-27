@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/game.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://scenes/levels/arena.tscn" id="2_arena"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/upgrade_menu.tscn" id="4_upgrade"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_over.tscn" id="5_gameover"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="6_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/wave_banner.tscn" id="7_banner"]
 
 [node name="Game" type="Node2D"]
 script = ExtResource("1_game")
@@ -14,8 +15,13 @@ script = ExtResource("1_game")
 
 [node name="HUD" parent="." instance=ExtResource("3_hud")]
 
+[node name="WaveBanner" parent="." instance=ExtResource("7_banner")]
+
 [node name="UpgradeMenu" parent="." instance=ExtResource("4_upgrade")]
 
 [node name="GameOver" parent="." instance=ExtResource("5_gameover")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("6_pause")]
+
+[node name="RestTimer" type="Timer" parent="."]
+one_shot = true
