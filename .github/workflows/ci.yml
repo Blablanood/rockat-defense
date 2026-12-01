@@ -28,7 +28,7 @@ jobs:
           lfs: true
 
       - name: Setup Godot
-        uses: barichello/godot-ci@master
+        uses: firebelley/godot-action@v1
         with:
           godotVersion: ${{ env.GODOT_VERSION }}
           exportTemplates: true  # Needed for export in release workflow
