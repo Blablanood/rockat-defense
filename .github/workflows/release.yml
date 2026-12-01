@@ -111,18 +111,18 @@ jobs:
 
       - name: Install Godot
         run: |
-        GODOT_VERSION="${{ env.GODOT_VERSION }}"
-        GODOT_URL="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-        wget -q "$GODOT_URL" -O godot.zip
-        unzip -q godot.zip -d /tmp/godot
-        chmod +x /tmp/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64
-        sudo ln -sf /tmp/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 /usr/local/bin/godot
-        
-        # Download export templates
-        TEMPLATES_URL="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
-        wget -q "$TEMPLATES_URL" -O /tmp/templates.tpz
-        mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
-        unzip -q /tmp/templates.tpz -d ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          GODOT_VERSION="${{ env.GODOT_VERSION }}"
+          GODOT_URL="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          wget -q "$GODOT_URL" -O godot.zip
+          unzip -q godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64
+          sudo ln -sf /tmp/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 /usr/local/bin/godot
+          
+          # Download export templates
+          TEMPLATES_URL="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          wget -q "$TEMPLATES_URL" -O /tmp/templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          unzip -q /tmp/templates.tpz -d ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
 
       - name: Cache Godot import cache
         uses: actions/cache@v4
