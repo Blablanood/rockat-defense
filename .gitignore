@@ -27,3 +27,6 @@ dist/
 
 # Godot editor cache
 *.tmp
+
+# Planning/docs (local only)
+docs/

@@ -28,7 +28,7 @@ theme_override_colors/font_color = Color(0.98, 0.82, 0.42, 1)
 theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.16, 1)
 theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 64
-text = "Rocket Cat Defense"
+text = "Rockat Defense"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="."]

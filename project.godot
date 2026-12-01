@@ -10,8 +10,8 @@ config_version=5
 
 [application]
 
-config/name="Rocket Cat Defense"
-config/description="A cozy endless wave-defense shooter starring a rocket-launching cat."
+config/name="Rockat Defense - Game Development"
+config/description="Rockat Defense - a cozy endless wave-defense shooter starring a rocket-launching cat."
 run/main_scene="res://scenes/ui/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
