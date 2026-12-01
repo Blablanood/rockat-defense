@@ -1,0 +1,302 @@
+# Rockat Defense — Release Pipeline
+# Builds export templates, creates GitHub Release, deploys to itch.io via Butler.
+# Triggers: Push tag matching v* (e.g., v1.0.0, v1.1.0-beta.1, v1.1.0-rc.1)
+
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'  # Matches v1.0.0, v1.1.0-beta.1, v1.1.0-rc.1, etc.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to release (e.g., v1.0.0)'
+        required: true
+        type: string
+
+env:
+  GODOT_VERSION: "4.7.2"
+  PROJECT_PATH: "."
+  ITCH_USER: ${{ vars.ITCH_USER }}
+  ITCH_GAME: ${{ vars.ITCH_GAME }}
+
+jobs:
+  # Determine release channel from tag
+  detect-channel:
+    name: Detect Channel
+    runs-on: ubuntu-latest
+    outputs:
+      channel: ${{ steps.channel.outputs.value }}
+      version: ${{ steps.version.outputs.value }}
+      is_prerelease: ${{ steps.prerelease.outputs.value }}
+      tag_name: ${{ steps.tag.outputs.value }}
+    steps:
+      - name: Get tag name
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            TAG="${{ github.ref_name }}"
+          fi
+          echo "value=$TAG" >> $GITHUB_OUTPUT
+
+      - name: Parse version and channel
+        id: version
+        run: |
+          TAG="${{ steps.tag.outputs.value }}"
+          # Strip leading 'v'
+          VERSION="${TAG#v}"
+          echo "value=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Determine itch.io channel
+        id: channel
+        run: |
+          TAG="${{ steps.tag.outputs.value }}"
+          if [[ "$TAG" =~ -alpha\. ]]; then
+            echo "value=alpha" >> $GITHUB_OUTPUT
+          elif [[ "$TAG" =~ -beta\. ]] || [[ "$TAG" =~ -rc\. ]]; then
+            echo "value=beta" >> $GITHUB_OUTPUT
+          else
+            echo "value=default" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Check if prerelease
+        id: prerelease
+        run: |
+          TAG="${{ steps.tag.outputs.value }}"
+          if [[ "$TAG" =~ -(alpha|beta|rc)\. ]]; then
+            echo "value=true" >> $GITHUB_OUTPUT
+          else
+            echo "value=false" >> $GITHUB_OUTPUT
+          fi
+
+  # Build exports for all platforms
+  build-exports:
+    name: Build Exports (${{ matrix.preset }})
+    needs: detect-channel
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - preset: web
+            artifact_name: rockat-defense-web
+            output_dir: build/web
+            output_file: index.html
+          - preset: windows
+            artifact_name: rockat-defense-windows
+            output_dir: build/windows
+            output_file: RockatDefense.exe
+          - preset: linux
+            artifact_name: rockat-defense-linux
+            output_dir: build/linux
+            output_file: RockatDefense.x86_64
+          - preset: macos
+            artifact_name: rockat-defense-macos
+            output_dir: build/macos
+            output_file: RockatDefense.app
+          # - preset: android
+          #   artifact_name: rockat-defense-android
+          #   output_dir: build/android
+          #   output_file: RockatDefense.apk
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+          fetch-depth: 0  # Needed for git describe
+
+      - name: Setup Godot
+        uses: barichello/godot-ci@master
+        with:
+          godotVersion: ${{ env.GODOT_VERSION }}
+          exportTemplates: true
+
+      - name: Cache Godot import cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .godot/
+            **/.godot/
+          key: godot-import-${{ runner.os }}-${{ hashFiles('**/*.import', '**/*.cfg') }}
+          restore-keys: |
+            godot-import-${{ runner.os }}-
+
+      - name: Validate project imports
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          godot --headless --editor --quit --path .
+
+      - name: Set version in project.godot
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          VERSION="${{ needs.detect-channel.outputs.version }}"
+          # Update config/version in project.godot
+          sed -i "s/^config\/version=.*/config\/version=\"$VERSION\"/" project.godot
+          echo "Set version to $VERSION"
+          grep 'config/version' project.godot
+
+      - name: Export ${{ matrix.preset }}
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          mkdir -p ${{ matrix.output_dir }}
+          godot --headless --export-release "${{ matrix.preset }}" "${{ matrix.output_dir }}/${{ matrix.output_file }}"
+          echo "Export completed for ${{ matrix.preset }}"
+
+      - name: Verify export output
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          if [ ! -f "${{ matrix.output_dir }}/${{ matrix.output_file }}" ]; then
+            echo "::error::Export output not found: ${{ matrix.output_dir }}/${{ matrix.output_file }}"
+            ls -la ${{ matrix.output_dir }}/
+            exit 1
+          fi
+          echo "Export verified: ${{ matrix.output_dir }}/${{ matrix.output_file }}"
+
+      - name: Package artifact
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          if [ "${{ matrix.preset }}" = "web" ]; then
+            # Web: zip the whole directory
+            cd ${{ matrix.output_dir }}
+            zip -r ../${{ matrix.artifact_name }}.zip .
+          elif [ "${{ matrix.preset }}" = "macos" ]; then
+            # macOS: zip the .app bundle
+            cd ${{ matrix.output_dir }}
+            zip -r ../${{ matrix.artifact_name }}.zip RockatDefense.app
+          else
+            # Windows/Linux: zip the executable + pck
+            cd ${{ matrix.output_dir }}
+            zip -r ../${{ matrix.artifact_name }}.zip .
+          fi
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ env.PROJECT_PATH }}/build/${{ matrix.artifact_name }}.zip
+          retention-days: 30
+
+  # Create GitHub Release with assets
+  github-release:
+    name: Create GitHub Release
+    needs: [detect-channel, build-exports]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: rockat-defense-*.zip
+          merge-multiple: true
+
+      - name: List artifacts
+        run: ls -la artifacts/
+
+      - name: Generate release notes
+        id: notes
+        run: |
+          TAG="${{ needs.detect-channel.outputs.tag_name }}"
+          VERSION="${{ needs.detect-channel.outputs.version }}"
+          CHANNEL="${{ needs.detect-channel.outputs.channel }}"
+          
+          # Extract changelog entry for this version
+          if [ -f "docs/CHANGELOG.md" ]; then
+            # Find the section for this version
+            awk -v ver="\\[$VERSION\\]" '
+              $0 ~ ver { found=1; next }
+              found && /^## \[/ { exit }
+              found { print }
+            ' docs/CHANGELOG.md > release_body.md
+            
+            if [ ! -s release_body.md ]; then
+              echo "## Rockat Defense $VERSION" > release_body.md
+              echo "" >> release_body.md
+              echo "See [CHANGELOG.md](docs/CHANGELOG.md) for details." >> release_body.md
+            fi
+          else
+            echo "## Rockat Defense $VERSION" > release_body.md
+            echo "" >> release_body.md
+            echo "See [CHANGELOG.md](docs/CHANGELOG.md) for details." >> release_body.md
+          fi
+          
+          echo "body<<EOF" >> $GITHUB_OUTPUT
+          cat release_body.md >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ needs.detect-channel.outputs.tag_name }}
+          name: Rockat Defense ${{ needs.detect-channel.outputs.version }}
+          body_path: release_body.md
+          draft: false
+          prerelease: ${{ needs.detect-channel.outputs.is_prerelease }}
+          files: |
+            artifacts/*.zip
+          generate_release_notes: false
+
+  # Deploy to itch.io via Butler
+  itch-deploy:
+    name: Deploy to itch.io (${{ needs.detect-channel.outputs.channel }})
+    needs: [detect-channel, build-exports, github-release]
+    runs-on: ubuntu-latest
+    if: github.repository == 'desmond/rockat-defense' && secrets.BUTLER_API_KEY != ''
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: rockat-defense-*.zip
+          merge-multiple: true
+
+      - name: Setup Butler
+        uses: josephbmanley/butler-install-action@main
+
+      - name: Deploy to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          CHANNEL="${{ needs.detect-channel.outputs.channel }}"
+          VERSION="${{ needs.detect-channel.outputs.version }}"
+          USER="${{ env.ITCH_USER }}"
+          GAME="${{ env.ITCH_GAME }}"
+          
+          echo "Deploying version $VERSION to channel: $CHANNEL"
+          
+          for zip in artifacts/rockat-defense-*.zip; do
+            # Extract platform from filename
+            PLATFORM=$(basename "$zip" .zip | sed 's/rockat-defense-//')
+            echo "Pushing $PLATFORM to $USER/$GAME:$CHANNEL"
+            
+            butler push "$zip" "$USER/$GAME:$CHANNEL" \
+              --userversion "$VERSION" \
+              --if-changed
+          done
+          
+          echo "Deploy complete!"
+
+  # Notify on completion (optional - add Discord/Slack webhook)
+  # notify:
+  #   name: Notify
+  #   needs: [github-release, itch-deploy]
+  #   runs-on: ubuntu-latest
+  #   if: always()
+  #   steps:
+  #     - name: Send notification
+  #       if: success()
+  #       run: |
+  #         curl -X POST -H 'Content-type: application/json' \
+  #           --data '{"text":"🚀 Rockat Defense ${{ needs.detect-channel.outputs.version }} released!"}' \
+  #           ${{ secrets.DISCORD_WEBHOOK }}
+  #     - name: Send failure notification
+  #       if: failure()
+  #       run: |
+  #         curl -X POST -H 'Content-type: application/json' \
+  #           --data '{"text":"❌ Rockat Defense release failed for ${{ needs.detect-channel.outputs.tag_name }}"}' \
+  #           ${{ secrets.DISCORD_WEBHOOK }}

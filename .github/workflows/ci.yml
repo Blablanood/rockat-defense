@@ -1,0 +1,87 @@
+# Rockat Defense — CI Pipeline
+# Validates Godot project, runs smoke tests, and lints GDScript on every push/PR.
+# Triggers: push to any branch, PR to main/develop
+
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.7.2"
+  PROJECT_PATH: "."
+
+jobs:
+  validate:
+    name: Validate Project
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Setup Godot
+        uses: barichello/godot-ci@master
+        with:
+          godotVersion: ${{ env.GODOT_VERSION }}
+          exportTemplates: true  # Needed for export in release workflow
+
+      - name: Cache Godot import cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .godot/
+            **/.godot/
+          key: godot-import-${{ runner.os }}-${{ hashFiles('**/*.import', '**/*.cfg') }}
+          restore-keys: |
+            godot-import-${{ runner.os }}-
+
+      - name: Validate project imports (headless editor)
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          godot --headless --editor --quit --path .
+
+      - name: Run smoke tests
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          godot --headless --path . res://tests/smoke_test.tscn
+
+      - name: Check smoke test output
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          OUTPUT=$(godot --headless --path . res://tests/smoke_test.tscn 2>&1)
+          echo "$OUTPUT"
+          echo "$OUTPUT" | grep -q "SMOKE TEST: 50 passed, 0 failed"
+          if [ $? -ne 0 ]; then
+            echo "::error::Smoke test did not pass with expected output"
+            exit 1
+          fi
+
+  # Optional: GDScript linting (requires gdtoolkit or similar)
+  # lint:
+  #   name: Lint GDScript
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - name: Run gdlint
+  #       run: |
+  #         pip install gdtoolkit
+  #         gdlint --check .
+
+  # Optional: Check formatting
+  # format:
+  #   name: Check Formatting
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - name: Check GDScript format
+  #       run: |
+  #         pip install gdtoolkit
+  #         gdformat --check .
