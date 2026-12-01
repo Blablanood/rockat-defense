@@ -246,7 +246,7 @@ jobs:
     name: Deploy to itch.io (${{ needs.detect-channel.outputs.channel }})
     needs: [detect-channel, build-exports, github-release]
     runs-on: ubuntu-latest
-    if: github.repository == 'desmond/rockat-defense' && secrets.BUTLER_API_KEY != ''
+    if: github.repository_owner == 'Blablanood'
     steps:
       - name: Download all artifacts
         uses: actions/download-artifact@v4
